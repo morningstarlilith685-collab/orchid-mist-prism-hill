@@ -1,0 +1,78 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@300;400;500;600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #090807;
+  --color-panel: #110e0c;
+  --color-raised: #1c1713;
+  --color-line: #3a3128;
+  --color-gold: #d7bc86;
+  --color-gold-dim: #8a7044;
+  --color-wine: #8a2e3c;
+  --color-cream: #f3eadc;
+  --color-mist: #b7aa98;
+  --color-paper: #efe2cc;
+  --color-ink-on-paper: #1c1612;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-gold) 40%, transparent);
+    color: var(--color-ink);
+  }
+}
+
+@utility hairline {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-dim),
+    var(--color-gold),
+    var(--color-gold-dim),
+    transparent
+  );
+  height: 1px;
+  border: 0;
+}
+
+.volume {
+  background:
+    radial-gradient(ellipse 90% 40% at 50% -8%, rgba(215, 188, 134, 0.09), transparent 55%),
+    radial-gradient(ellipse at 50% 0%, #1a1511, #090807 62%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

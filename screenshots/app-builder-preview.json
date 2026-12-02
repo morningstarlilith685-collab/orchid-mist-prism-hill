@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "The Pantheon Files",
+      "hasCanvas": false,
+      "bodyTextLen": 410,
+      "bodyTextHash": "e18bb17b5a60a6ac481045df7989b960863e09dd5339541c1d569eef5ee006a9",
+      "bodyTextPrefix": "PF CONFIDENTIAL ARCHIVE The Pantheon Files Book One · The Asteri",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "The Pantheon Files",
+      "hasCanvas": false,
+      "bodyTextLen": 410,
+      "bodyTextHash": "e18bb17b5a60a6ac481045df7989b960863e09dd5339541c1d569eef5ee006a9",
+      "bodyTextPrefix": "PF CONFIDENTIAL ARCHIVE The Pantheon Files Book One · The Asteri",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
