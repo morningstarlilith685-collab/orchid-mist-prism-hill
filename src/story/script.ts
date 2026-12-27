@@ -11,6 +11,7 @@ export type Scene = {
   body: string[];
   choices: Choice[];
   freeText?: boolean;
+  inspect?: { id: string; label: string; found: string }[];
 };
 
 export const SCENES: Record<string, Scene> = {
@@ -42,6 +43,11 @@ export const SCENES: Record<string, Scene> = {
       "“The house has provided precisely what was requested,” he says. “I am not authorized to explain more.”",
       "A small metallic click sounds beneath the empty chair. No one touched it.",
     ],
+    inspect: [
+      { id: "exhibit-seal", label: "Inspect the ten invitations", found: "Nine seals are individual. The tenth wax has a second impression under the ornament. Double Impression. No conclusion yet." },
+      { id: "exhibit-bell", label: "Look closer at the empty chair", found: "A bell-wire runs under the chair into the floor. Pulling it makes no noise, but the surf cuts out. Silent Bell. A mechanism, not proof." },
+      { id: "exhibit-staff", label: "Question the butler", found: "“The place was set on instruction. I never saw the person who issued it.” Staff Statement A. He will not name anyone." },
+    ],
     choices: [
       { label: "Ask the butler privately for the service records", to: "corridor", flag: "asked-butler" },
       { label: "Question Guest 04 in front of everyone", to: "corridor", flag: "challenged-04" },
@@ -58,6 +64,11 @@ export const SCENES: Record<string, Scene> = {
       "Someone upstairs shouts for the maid. You follow only as far as the service arch. She is hanging. The display was made with the butler’s intestines. The camera holds on faces and abandoned trays. You do not have to look longer.",
       "Guest 04 whispers, “They were speaking to us ten minutes ago.” Guest 09 asks, “You counted?” Guest 04 does not answer.",
       "On the table, a ledger. The last entry was written before the dinner began: TEN PLACE SETTINGS · PRIVATE SUPPER · HOST NOT TO BE NAMED. A brass key stamped H rests beside the glove. Under a tray, an unfinished note: I was told not to answer if anyone asks about the names.",
+    ],
+    inspect: [
+      { id: "exhibit-ledger", label: "Inspect the service ledger", found: "The bell line was filled in before dinner. Premarked Bell. This proves planning. It does not prove who killed anyone." },
+      { id: "exhibit-key", label: "Take the brass key", found: "Stamped H. It opens the Harbor Gallery chart drawer. You may leave it. The night will not lock you out." },
+      { id: "exhibit-note", label: "Read the maid’s note", found: "I was told not to answer if anyone asks about the names. The last word is blotted out. The paper is real. The writer is not yet verified." },
     ],
     choices: [
       { label: "Cover the arch and ask the others to step away", to: "harbor", flag: "covered" },
@@ -79,10 +90,13 @@ export const SCENES: Record<string, Scene> = {
       "With the butler’s key you open the chart drawer. A manifest: ten passenger entries. Crew: separate. On the reverse of a discarded envelope, a five-line riddle:",
       "You closed a door against the rain. You called the silence mercy. A witness counted every knock. The house remembers who stayed dry. When you hear the bell, who waits outside?",
     ],
+    inspect: [
+      { id: "exhibit-manifest", label: "Open the chart drawer", found: "Ten passenger entries. Crew: separate. Nothing names the inviter. Manifest." },
+      { id: "exhibit-harbor", label: "Observe the broken railing", found: "Rope is still on the mooring ring. One end goes under. Cut or broken cannot be told from here. Harbor Observation." },
+      { id: "exhibit-invitation", label: "Read Guest 04’s discarded envelope", found: "The same retouched edge as supper. The riddle is a demo only. It does not assign a crime or a death." },
+    ],
     choices: [
-      { label: "Someone planned a personal warning", to: "warning", flag: "theory-knowledge" },
-      { label: "Someone is staging a story about the guests", to: "warning", flag: "theory-staged" },
-      { label: "I don’t have enough information", to: "warning", flag: "theory-open" },
+      { label: "Connect two exhibits", to: "puzzle" },
     ],
   },
   warning: {

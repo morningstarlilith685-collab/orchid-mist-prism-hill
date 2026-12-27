@@ -5,13 +5,34 @@ import { TEN } from "./dossiers";
 import { READINGS, readingById } from "./reading";
 
 const FILMS = [
+  { src: "/videos/hall.mp4", title: "The eleventh plate moves", who: "The empty chair" },
   { src: "/videos/ink.mp4", title: "The invitation rewrites itself", who: "The woman who stopped reading" },
   { src: "/videos/mirror.mp4", title: "The glass smiles first", who: "The man in the corridor" },
-  { src: "/videos/chairs.mp4", title: "The chairs turn", who: "The woman in the hall" },
-  { src: "/videos/door.mp4", title: "The corridor lengthens", who: "The man at the door" },
-  { src: "/videos/sea.mp4", title: "The sea moves wrong", who: "The woman at the window" },
-  { src: "/videos/candles.mp4", title: "The flames lean in", who: "The man in the study" },
+  { src: "/videos/corridor.mp4", title: "The corridor lengthens", who: "The service door" },
+  { src: "/videos/harbor.mp4", title: "The sea moves wrong", who: "The woman at the window" },
+  { src: "/videos/cliff.mp4", title: "The chairs turn. A card slides out.", who: "The hall" },
+  { src: "/reading/chair.mp4", title: "The empty child’s chair", who: "First Reading A" },
+  { src: "/reading/mirror.mp4", title: "The smiling double", who: "First Reading B" },
+  { src: "/reading/hands.mp4", title: "The bound hands", who: "First Reading C" },
+  { src: "/reading/doll.mp4", title: "The stained doll", who: "First Reading D" },
+  { src: "/reading/embrace.mp4", title: "The unwanted embrace", who: "First Reading E" },
+  { src: "/reading/door.mp4", title: "The wrong door", who: "First Reading F" },
 ];
+
+const MOTION: Record<string, string> = {
+  title: "/videos/hall.mp4",
+  trailer: "/videos/hall.mp4",
+  hall: "/videos/hall.mp4",
+  corridor: "/videos/corridor.mp4",
+  harbor: "/videos/harbor.mp4",
+  warning: "/videos/ink.mp4",
+  guest: "/videos/mirror.mp4",
+  cliff: "/videos/cliff.mp4",
+};
+
+function motionFor(scene: string) {
+  return MOTION[scene] ?? MOTION.hall;
+}
 
 const STILL: Record<string, string> = {
   title: "/scenes/arrival.jpg",
@@ -44,14 +65,28 @@ function speakerFor(scene: string) {
 
 function Stage({
   still,
+  motion,
   children,
 }: {
   still: string;
+  motion?: string;
   children: ReactNode;
 }) {
   return (
     <main className="relative min-h-dvh">
-      <img src={still} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      {motion ? (
+        <video
+          key={motion}
+          src={motion}
+          className="absolute inset-0 h-full w-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+        />
+      ) : (
+        <img src={still} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/20" />
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-end px-5 pt-24 pb-8">
         {children}
@@ -215,11 +250,19 @@ export function Play() {
           onBegin={() => begin("reading", true)}
           onResume={() => begin(load().scene, false)}
           onWatch={() => setSave((prev) => ({ ...prev, scene: "films" }))}
+          onCut={() => setSave((prev) => ({ ...prev, scene: "cut" }))}
           onTen={() => setSave((prev) => ({ ...prev, scene: "ten" }))}
         />
       ) : null}
 
       {save.scene === "films" ? <HouseFilms onBack={() => setSave((prev) => ({ ...prev, scene: "title" }))} /> : null}
+
+      {save.scene === "cut" ? (
+        <AsterionCut
+          onChoose={choose}
+          onBack={() => setSave((prev) => ({ ...prev, scene: "title" }))}
+        />
+      ) : null}
 
       {save.scene === "ten" ? <TenBoard onBack={() => setSave((prev) => ({ ...prev, scene: "title" }))} /> : null}
 
@@ -233,11 +276,18 @@ export function Play() {
         />
       ) : null}
 
-      {save.scene !== "title" && save.scene !== "films" && save.scene !== "ten" && save.scene !== "reading" ? (
+      {save.scene === "puzzle" ? (
+        <EvidencePuzzle flags={save.flags} onDone={(theory) => choose("warning", theory)} />
+      ) : null}
+
+      {save.scene !== "title" && save.scene !== "films" && save.scene !== "ten" && save.scene !== "reading" && save.scene !== "cut" && save.scene !== "puzzle" ? (
         <SceneView
           id={save.scene}
           flags={save.flags}
           onChoose={choose}
+          onInspect={(id) => {
+            setSave((prev) => (prev.flags.includes(id) ? prev : { ...prev, flags: [...prev.flags, id] }));
+          }}
           onHear={() => speak(save.scene, save.muted)}
           onWrite={(text) => {
             const lower = text.toLowerCase();
@@ -264,6 +314,7 @@ function Title({
   onBegin,
   onResume,
   onWatch,
+  onCut,
   onTen,
 }: {
   draft: string;
@@ -273,6 +324,7 @@ function Title({
   onBegin: () => void;
   onResume: () => void;
   onWatch: () => void;
+  onCut: () => void;
   onTen: () => void;
 }) {
   const [started, setStarted] = useState(false);
@@ -283,7 +335,7 @@ function Title({
   }
 
   return (
-    <Stage still={STILL.title}>
+    <Stage still={STILL.title} motion={MOTION.title}>
       <p className="text-xs tracking-[0.28em] text-gold uppercase">A supernatural mystery</p>
       <h1 className="mt-3 font-display text-5xl leading-none text-cream sm:text-6xl">The Pantheon Files</h1>
       <p className="mt-3 font-display text-2xl text-cream italic">Who is the eleventh place for?</p>
@@ -296,6 +348,13 @@ function Title({
             className="mt-6 min-h-14 border border-gold bg-cream px-5 py-4 text-left text-lg font-medium text-ink"
           >
             Begin the night
+          </button>
+          <button
+            type="button"
+            onClick={onCut}
+            className="mt-3 min-h-11 border border-gold bg-black/55 px-4 py-3 text-left text-base text-cream"
+          >
+            Play the cut
           </button>
           <button
             type="button"
@@ -381,7 +440,7 @@ function FirstReading({ onDone }: { onDone: (theme: string, why: string) => void
                 onPointerLeave={() => markLeave(item.id)}
                 className="overflow-hidden border border-gold-dim text-left"
               >
-                <img src={item.src} alt={item.title} className="aspect-square w-full object-cover" />
+                <video src={item.src} className="aspect-square w-full object-cover" autoPlay muted loop playsInline />
                 <span className="block px-2 py-2 text-xs tracking-[0.12em] text-gold uppercase">{item.letter}. {item.title}</span>
               </button>
             ))}
@@ -391,7 +450,7 @@ function FirstReading({ onDone }: { onDone: (theme: string, why: string) => void
         <div className="mt-2">
           <p className="text-xs tracking-[0.18em] text-gold uppercase">{selected.letter} — {selected.title}</p>
           <h1 className="mt-2 font-display text-3xl leading-tight">{selected.line}</h1>
-          <img src={selected.src} alt={selected.title} className="mt-4 aspect-square w-full max-w-sm object-cover" />
+          <video src={selected.src} className="mt-4 aspect-square w-full max-w-sm object-cover" autoPlay muted loop playsInline />
           <p className="mt-4 text-sm text-mist">Your selection has been recorded.</p>
           <p className="mt-2 text-base">You chose the image where something familiar behaves in a way it shouldn’t.</p>
           {!why ? (
@@ -446,7 +505,7 @@ function TenBoard({ onBack }: { onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const selected = TEN.find((item) => item.id === open);
   return (
-    <Stage still={STILL.title}>
+    <Stage still={STILL.title} motion={MOTION.title}>
       <p className="text-xs tracking-[0.22em] text-gold uppercase">Proposed · not canon</p>
       <h1 className="mt-2 font-display text-4xl leading-none text-cream">The ten invited</h1>
       <p className="mt-2 text-sm text-mist">Ten different wrongs. Ten different masks. The inviter is not named.</p>
@@ -482,6 +541,73 @@ function TenBoard({ onBack }: { onBack: () => void }) {
         Back to the cover
       </button>
     </Stage>
+  );
+}
+
+const CUT_LINES = [
+  { at: 0, text: "We counted ten invitations. No one signed them." },
+  { at: 7.5, text: "The sea brought us here. The boat never came back." },
+  { at: 15, text: "Every envelope has a riddle." },
+  { at: 22.5, text: "We can warn them. Some will lie to our faces." },
+  { at: 30, text: "We heard a scream. No one would explain it." },
+  { at: 37.5, text: "Who invited us?" },
+];
+
+function AsterionCut({
+  onChoose,
+  onBack,
+}: {
+  onChoose: (to: string, flag?: string) => void;
+  onBack: () => void;
+}) {
+  const [line, setLine] = useState(CUT_LINES[0].text);
+  const [ready, setReady] = useState(false);
+  const video = useRef<HTMLVideoElement | null>(null);
+
+  function onTime() {
+    const t = video.current?.currentTime ?? 0;
+    const current = [...CUT_LINES].reverse().find((item) => t >= item.at);
+    if (current) setLine(current.text);
+    if (t >= 22) setReady(true);
+  }
+
+  return (
+    <main className="relative min-h-dvh bg-black text-cream">
+      <video
+        ref={video}
+        src="/videos/asterion-cut.mp4"
+        className="absolute inset-0 h-full w-full object-cover"
+        autoPlay
+        playsInline
+        controls
+        onTimeUpdate={onTime}
+        onEnded={() => setReady(true)}
+      />
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pt-20 pb-8">
+        <p className="text-xs tracking-[0.22em] text-gold uppercase">The Asterion Incident · 45s</p>
+        <h1 className="mt-2 font-display text-3xl leading-tight">{line}</h1>
+        {ready ? (
+          <div className="mt-4 flex flex-col gap-3">
+            <button type="button" onClick={() => onChoose("hall", "approach-question")} className="min-h-11 border border-gold bg-cream px-4 py-3 text-left text-base font-medium text-ink">
+              Question
+            </button>
+            <button type="button" onClick={() => onChoose("warning", "approach-warn")} className="min-h-11 border border-gold-dim bg-black/55 px-4 py-3 text-left text-base text-cream">
+              Warn
+            </button>
+            <button type="button" onClick={() => onChoose("corridor", "approach-inspect")} className="min-h-11 border border-gold-dim bg-black/55 px-4 py-3 text-left text-base text-cream">
+              Inspect
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setReady(true)} className="mt-4 min-h-11 text-left text-sm text-gold">
+            Choose now
+          </button>
+        )}
+        <button type="button" onClick={onBack} className="mt-3 min-h-11 text-left text-sm text-mist">
+          Back to the cover
+        </button>
+      </div>
+    </main>
   );
 }
 
@@ -531,23 +657,127 @@ function HouseFilms({ onBack }: { onBack: () => void }) {
   );
 }
 
+function EvidencePuzzle({ flags, onDone }: { flags: string[]; onDone: (theory: string) => void }) {
+  const catalog = [
+    { id: "exhibit-invitation", label: "Invitation riddle" },
+    { id: "exhibit-ledger", label: "Premarked bell" },
+    { id: "exhibit-staff", label: "Staff statement" },
+    { id: "exhibit-manifest", label: "Boat manifest" },
+    { id: "exhibit-seal", label: "Double impression" },
+    { id: "place-card", label: "Missing place card" },
+    { id: "exhibit-bell", label: "Silent bell" },
+    { id: "exhibit-harbor", label: "Harbor observation" },
+    { id: "exhibit-note", label: "The maid’s note" },
+    { id: "exhibit-key", label: "Harbor key" },
+  ].filter((item) => flags.includes(item.id));
+  const [picked, setPicked] = useState<string[]>([]);
+  const [result, setResult] = useState<{ text: string; theory: string } | null>(null);
+
+  function toggle(id: string) {
+    setResult(null);
+    setPicked((prev) => {
+      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.length >= 2) return [prev[1], id];
+      return [...prev, id];
+    });
+  }
+
+  function judge() {
+    const has = (a: string, b: string) => picked.includes(a) && picked.includes(b);
+    if (has("exhibit-invitation", "exhibit-ledger")) {
+      setResult({
+        theory: "theory-knowledge",
+        text: "Supported. Someone anticipated the bell and wrote a personal line about it. This does not name a murderer, an inviter, or say the bell causes death.",
+      });
+      return;
+    }
+    if (has("exhibit-invitation", "exhibit-staff")) {
+      setResult({
+        theory: "theory-open",
+        text: "Supported. The butler never met the host and was not free to explain the instructions. This does not say who wrote the invitation.",
+      });
+      return;
+    }
+    if (has("exhibit-invitation", "exhibit-manifest")) {
+      setResult({
+        theory: "theory-staged",
+        text: "Supported. Guest 04 arrived on the same boat as the other nine. This does not say they knew what the island would do.",
+      });
+      return;
+    }
+    if (has("exhibit-seal", "place-card")) {
+      setResult({
+        theory: "theory-staged",
+        text: "Tentative. The invitation or the seating may have been altered after it was prepared. Handwriting is still untested.",
+      });
+      return;
+    }
+    setResult({
+      theory: "theory-open",
+      text: "You have two objects, but not a reason to believe they explain each other. Name the fact both actually support, or carry the uncertainty forward.",
+    });
+  }
+
+  return (
+    <Stage still={STILL.harbor} motion={MOTION.harbor}>
+      <p className="text-xs tracking-[0.22em] text-gold uppercase">The one who counted</p>
+      <h1 className="mt-2 font-display text-4xl leading-none">Choose two exhibits</h1>
+      <p className="mt-3 text-sm text-mist">A fact is not a killer. An unsupported pair stays a pair.</p>
+      {catalog.length === 0 ? (
+        <p className="mt-4 text-base">You filed nothing. Go back and inspect the rooms, or carry the uncertainty anyway.</p>
+      ) : (
+        <div className="mt-4 flex max-h-[34dvh] flex-col gap-2 overflow-y-auto">
+          {catalog.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => toggle(item.id)}
+              className={`min-h-11 border px-4 py-3 text-left text-base ${picked.includes(item.id) ? "border-gold bg-cream text-ink" : "border-gold-dim bg-black/55 text-cream"}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={judge}
+        disabled={picked.length < 2 && catalog.length > 0}
+        className="mt-4 min-h-11 border border-gold bg-cream px-4 py-3 text-left text-base font-medium text-ink disabled:opacity-40"
+      >
+        Test the pair
+      </button>
+      {result ? <p className="mt-4 border-l-2 border-gold pl-4 text-cream">{result.text}</p> : null}
+      <button
+        type="button"
+        onClick={() => onDone(result?.theory ?? "theory-open")}
+        className="mt-3 min-h-11 text-left text-sm text-gold"
+      >
+        Carry this to Guest 04
+      </button>
+    </Stage>
+  );
+}
+
 function SceneView({
   id,
   flags,
   onChoose,
+  onInspect,
   onHear,
   onWrite,
 }: {
   id: string;
   flags: string[];
   onChoose: (to: string, flag?: string) => void;
+  onInspect: (id: string) => void;
   onHear: () => void;
   onWrite: (text: string) => void;
 }) {
   const scene = SCENES[id] ?? SCENES.arrival;
   const [note, setNote] = useState("");
   return (
-    <Stage still={stillFor(id)}>
+    <Stage still={stillFor(id)} motion={motionFor(id)}>
       <p className="text-xs tracking-[0.22em] text-gold uppercase">{speakerFor(id)}</p>
       <p className="mt-1 text-xs tracking-[0.18em] text-mist uppercase">{scene.kicker}</p>
       {scene.title ? <h1 className="mt-2 font-display text-4xl leading-none text-cream sm:text-5xl">{scene.title}</h1> : null}
@@ -559,12 +789,25 @@ function SceneView({
       <button type="button" onClick={onHear} className="mt-4 min-h-11 border border-gold-dim bg-black/40 px-4 py-2 text-left text-sm text-gold">
         ▶ Hear this scene
       </button>
+      {scene.inspect?.map((item) => (
+        <div key={item.id} className="mt-3">
+          <button
+            type="button"
+            onClick={() => onInspect(item.id)}
+            className="min-h-11 border border-gold-dim bg-black/55 px-4 py-3 text-left text-base text-cream"
+          >
+            {flags.includes(item.id) ? "Filed · " : ""}
+            {item.label}
+          </button>
+          {flags.includes(item.id) ? <p className="mt-2 text-sm text-gold">{item.found}</p> : null}
+        </div>
+      ))}
       {scene.freeText ? (
         <div className="mt-4 flex flex-col gap-3">
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Write what you want him to know…"
+            placeholder="Write what you want them to know…"
             className="min-h-24 border border-gold-dim bg-black/60 px-3 py-2 text-cream outline-none focus:border-gold"
             maxLength={280}
           />
@@ -602,6 +845,15 @@ function SceneView({
       ) : null}
       {flags.includes("warned-evidence") && id === "guest" ? (
         <p className="mt-4 border-l-2 border-gold pl-4 text-gold italic">Their gaze fixes on one word. “Where did you find a ledger? Did you look at the page before it? Then you haven’t found the beginning.”</p>
+      ) : null}
+      {id === "cliff" && flags.includes("warned-careful") ? (
+        <p className="mt-4 text-sm text-mist">Trust route. A note waits by the casebook: “You were right to be afraid. I should have answered sooner.” The earlier ledger page is still ahead. The inviter is not named.</p>
+      ) : null}
+      {id === "cliff" && flags.includes("warned-accuse") ? (
+        <p className="mt-4 text-sm text-mist">Hostile route. Guest 09, from the doorway: “They say you’re making things worse.” Your evidence stands. Your credibility does not, yet.</p>
+      ) : null}
+      {id === "cliff" && !flags.includes("warned-careful") && !flags.includes("warned-accuse") && !flags.includes("warned-evidence") ? (
+        <p className="mt-4 text-sm text-mist">Uncertain route. The evidence is preserved. No one in the room trusts you. The fragment stays unreadable. The inviter is not named.</p>
       ) : null}
     </Stage>
   );

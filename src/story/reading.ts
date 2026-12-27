@@ -13,7 +13,7 @@ export type Reading = {
 export const READINGS: Reading[] = [
   {
     id: "abandonment",
-    src: "/reading/chair.jpg",
+    src: "/reading/chair.mp4",
     title: "The empty child’s chair",
     letter: "A",
     line: "The chair is empty. Someone was just there.",
@@ -31,7 +31,7 @@ export const READINGS: Reading[] = [
   },
   {
     id: "identity",
-    src: "/reading/mirror.jpg",
+    src: "/reading/mirror.mp4",
     title: "The smiling double",
     letter: "B",
     line: "The reflection smiles. The person does not.",
@@ -49,7 +49,7 @@ export const READINGS: Reading[] = [
   },
   {
     id: "control",
-    src: "/reading/hands.jpg",
+    src: "/reading/hands.mp4",
     title: "The bound hands",
     letter: "C",
     line: "The hands are still. They cannot leave.",
@@ -67,7 +67,7 @@ export const READINGS: Reading[] = [
   },
   {
     id: "innocence",
-    src: "/reading/doll.jpg",
+    src: "/reading/doll.mp4",
     title: "The stained doll",
     letter: "D",
     line: "It was made to be kept. Something has already touched it.",
@@ -85,7 +85,7 @@ export const READINGS: Reading[] = [
   },
   {
     id: "intimacy",
-    src: "/reading/embrace.jpg",
+    src: "/reading/embrace.mp4",
     title: "The unwanted embrace",
     letter: "E",
     line: "One of them is being held. One of them is afraid.",
@@ -103,7 +103,7 @@ export const READINGS: Reading[] = [
   },
   {
     id: "unreality",
-    src: "/reading/door.jpg",
+    src: "/reading/door.mp4",
     title: "The wrong door",
     letter: "F",
     line: "The door is open. What is beyond it should not fit.",
